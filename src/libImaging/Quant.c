@@ -1160,7 +1160,9 @@ compute_distances(const HashTable *h, const Pixel pixel, uint32_t *dist, void *u
         *dist = newDist;
         oldDist = newDist;
     }
-    if (oldDist > data->furthestDistance) {
+    /* Keep the result stable even when hash bucket order changes. */
+    if (oldDist > data->furthestDistance ||
+        (oldDist == data->furthestDistance && pixel.v < data->furthestV)) {
         data->furthestDistance = oldDist;
         data->furthestV = pixel.v;
     }

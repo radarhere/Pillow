@@ -19,7 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
+#include <time.h>
 
 #include "QuantHash.h"
 
@@ -36,6 +36,7 @@ struct _HashTable {
     HashFunc hashFunc;
     HashCmpFunc cmpFunc;
     void *userData;
+    uint32_t seed;
 };
 
 #define MIN_LENGTH 11
@@ -43,6 +44,18 @@ struct _HashTable {
 
 static int
 _hashtable_insert_node(HashTable *, HashNode *, int, int, CollisionFunc);
+
+static uint32_t
+_hashtable_bucket(const HashTable *h, uint32_t hash) {
+    /* Mix in a per-table seed so chosen colors cannot precompute one bucket. */
+    hash ^= h->seed;
+    hash ^= hash >> 16;
+    hash *= 0x85ebca6b;
+    hash ^= hash >> 13;
+    hash *= 0xc2b2ae35;
+    hash ^= hash >> 16;
+    return hash % h->length;
+}
 
 HashTable *
 hashtable_new(HashFunc hf, HashCmpFunc cf) {
@@ -62,6 +75,11 @@ hashtable_new(HashFunc hf, HashCmpFunc cf) {
         return NULL;
     }
     memset(h->table, 0, sizeof(HashNode *) * h->length);
+    /* The bucket seed only needs to be unpredictable to the input image. */
+    h->seed = (uint32_t)(uintptr_t)h;
+    h->seed ^= (uint32_t)((uintptr_t)h->table >> 4) * 0x9e3779b1;
+    h->seed ^= (uint32_t)time(NULL) * 0x85ebca6b;
+    h->seed ^= (uint32_t)clock() * 0xc2b2ae35;
     return h;
 }
 
@@ -74,12 +92,12 @@ _findPrime(uint32_t start, int dir) {
             start += dir;
             continue;
         }
-        for (t = 2; t < sqrt((double)start); t++) {
-            if (!start % t) {
+        for (t = 2; t * t <= start; t++) {
+            if (!(start % t)) {
                 break;
             }
         }
-        if (t >= sqrt((double)start)) {
+        if (t * t > start) {
             break;
         }
         start += dir;
@@ -134,7 +152,7 @@ static int
 _hashtable_insert_node(
     HashTable *h, HashNode *node, int resize, int update, CollisionFunc cf
 ) {
-    uint32_t hash = h->hashFunc(h, node->key) % h->length;
+    uint32_t hash = _hashtable_bucket(h, h->hashFunc(h, node->key));
     HashNode **n, *nv;
     int i;
 
@@ -175,7 +193,7 @@ _hashtable_insert(HashTable *h, HashKey_t key, HashVal_t val, int resize, int up
     HashNode **n, *nv;
     HashNode *t;
     int i;
-    uint32_t hash = h->hashFunc(h, key) % h->length;
+    uint32_t hash = _hashtable_bucket(h, h->hashFunc(h, key));
 
     for (n = &(h->table[hash]); *n; n = &((*n)->next)) {
         nv = *n;
@@ -213,7 +231,7 @@ hashtable_insert_or_update_computed(
     HashNode **n, *nv;
     HashNode *t;
     int i;
-    uint32_t hash = h->hashFunc(h, key) % h->length;
+    uint32_t hash = _hashtable_bucket(h, h->hashFunc(h, key));
 
     for (n = &(h->table[hash]); *n; n = &((*n)->next)) {
         nv = *n;
@@ -304,7 +322,7 @@ hashtable_rehash_compute(HashTable *h, CollisionFunc cf) {
 
 int
 hashtable_lookup(const HashTable *h, const HashKey_t key, HashVal_t *valp) {
-    uint32_t hash = h->hashFunc(h, key) % h->length;
+    uint32_t hash = _hashtable_bucket(h, h->hashFunc(h, key));
     HashNode *n;
     int i;
 

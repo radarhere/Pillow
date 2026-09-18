@@ -15,6 +15,7 @@ from .helper import (
     hopper,
     is_pypy,
     skip_unless_feature,
+    timeout_unless_slower_valgrind,
 )
 
 TYPE_CHECKING = False
@@ -179,6 +180,13 @@ def test_optimize() -> None:
     assert test_grayscale(1) == 43
     assert test_bilevel(0) == 799
     assert test_bilevel(1) == 799
+
+
+@timeout_unless_slower_valgrind(3)
+def test_quantize_hash_collision() -> None:
+    with Image.open("Tests/images/quant_hash_collision_GHSA-p476-ffjv-5q9c.png") as im:
+        im.load()
+        im.save(BytesIO(), "GIF")
 
 
 @pytest.mark.parametrize(
