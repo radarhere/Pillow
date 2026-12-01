@@ -468,8 +468,8 @@ _anim_decoder_get_info(PyObject *self, PyObject *args) {
         const WebPDemuxer *demux = WebPAnimDecoderGetDemuxer(decp->dec);
         if (WebPDemuxGetFrame(demux, 1, &iter)) {
             if (iter.x_offset == 0 && iter.y_offset == 0 &&
-                iter.width == info->canvas_width &&
-                iter.height == info->canvas_height) {
+                (unsigned)iter.width == info->canvas_width &&
+                (unsigned)iter.height == info->canvas_height) {
                 mode = IMAGING_MODE_RGBX;
             }
             WebPDemuxReleaseIterator(&iter);
