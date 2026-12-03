@@ -262,13 +262,9 @@ ImagingRankFilter(Imaging im, int size, int rank) {
             RANK_DISPATCH(UINT16, RANK_IDENTITY);
         }
     } else if (im->image8) {
-        if (rank == 0 || rank == size2 - 1) {
-            RANK_DISPATCH(UINT8, RANK_IDENTITY);
-        } else {
-            ImagingSectionEnter(&cookie);
-            RankUINT8(imOut, im, size, rank);
-            ImagingSectionLeave(&cookie);
-        }
+        ImagingSectionEnter(&cookie);
+        RANK_DISPATCH(UINT8, RANK_IDENTITY);
+        ImagingSectionLeave(&cookie);
     } else if (im->type == IMAGING_TYPE_INT32) {
         RANK_DISPATCH(INT32, RANK_IDENTITY);
     } else if (im->type == IMAGING_TYPE_FLOAT32) {
