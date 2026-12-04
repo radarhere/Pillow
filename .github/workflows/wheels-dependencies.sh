@@ -5,8 +5,8 @@ set -e
 if [ -n "$CIBUILDWHEEL_BUILD_IDENTIFIER" ]; then
     # CIBUILDWHEEL_BUILD_IDENTIFIER has the format {python_version}-{os}_{arch}
     CIBW_OS_ARCH=${CIBUILDWHEEL_BUILD_IDENTIFIER#*-}
-elif [ -n "$LIB_FUZZING_ENGINE" ] && [ $(uname -s) = "Linux" ]; then
-    # CIFuzz runs this script outside of cibuildwheel.
+elif [ $(uname -s) = "Linux" ]; then
+    # CIFuzz and docker-images run this script outside of cibuildwheel.
     CIBW_OS_ARCH="manylinux_$(uname -m)"
 else
     echo "Unable to determine operating system and architecture"
@@ -454,6 +454,11 @@ fi
 if [ -n "$IS_LINUX" ]; then
     # This command will fall back to the system pkg-config executable if something isn't
     # found on PKG_CONFIG_PATH. This is necessary for libraries such as libXau.
+    echo "torchbefore"
+    echo $PKG_CONFIG
+    echo "torchbefore1"
+    echo $PKG_CONFIG_PATH
+    echo "torchbefore2"
     export PKG_CONFIG=$(which pkgconf-pypi)
 else
     # This command only searches PKG_CONFIG_PATH.
