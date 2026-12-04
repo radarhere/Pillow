@@ -5,8 +5,8 @@ set -e
 if [ -n "$CIBUILDWHEEL_BUILD_IDENTIFIER" ]; then
     # CIBUILDWHEEL_BUILD_IDENTIFIER has the format {python_version}-{os}_{arch}
     CIBW_OS_ARCH=${CIBUILDWHEEL_BUILD_IDENTIFIER#*-}
-elif [ $(uname -s) = "Linux" ]; then
-    # CIFuzz and docker-images run this script outside of cibuildwheel.
+elif [ -n "$LIB_FUZZING_ENGINE" ] && [ $(uname -s) = "Linux" ]; then
+    # CIFuzz runs this script outside of cibuildwheel.
     CIBW_OS_ARCH="manylinux_$(uname -m)"
 else
     echo "Unable to determine operating system and architecture"
@@ -315,10 +315,6 @@ function build {
             sed "s/\${pc_sysrootdir\}//" $BUILD_PREFIX/share/pkgconfig/xcb-proto.pc > $BUILD_PREFIX/lib/pkgconfig/xcb-proto.pc
         fi
         build_simple libxcb $LIBXCB_VERSION https://www.x.org/releases/individual/lib
-        echo "torchafter"
-        echo $XCBPROTO_LIBS
-        echo $XCBPROTO_CFLAGS
-        exit
     fi
 
     # -DCMAKE_POSITION_INDEPENDENT_CODE=1 is a workaround from https://github.com/libjpeg-turbo/libjpeg-turbo/issues/898
