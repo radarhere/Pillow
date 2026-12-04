@@ -451,7 +451,7 @@ if [ -e "$cross_pth.disabled" ]; then
     mv "$cross_pth.disabled" "$cross_pth"
 fi
 
-if [ -n "$IS_LINUX" ]; then
+if [ -n "$IS_LINUX" ] && [ -n "$CIBUILDWHEEL_BUILD_IDENTIFIER" ]; then
     # This command will fall back to the system pkg-config executable if something isn't
     # found on PKG_CONFIG_PATH. This is necessary for libraries such as libXau.
     export PKG_CONFIG=$(which pkgconf-pypi)
