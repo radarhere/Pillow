@@ -112,6 +112,13 @@ else
 fi
 
 # Define custom utilities
+echo "torch"
+ls
+echo "torch1"
+ls wheels
+echo "torch2"
+ls wheels/multibuild
+echo "torch3"
 source wheels/multibuild/common_utils.sh
 
 # Android builds can be done on Linux or macOS, but we don't want to enable any behavior
