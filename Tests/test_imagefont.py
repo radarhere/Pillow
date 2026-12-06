@@ -1039,7 +1039,7 @@ def test_bitmap_font(layout_engine: ImageFont.Layout, bpp: int) -> None:
     assert_image_equal_tofile(im, target)
 
 
-@pytest.mark.valgrind_known_error(reason="Known leak in FreeType 2.14.2")
+@pytest.mark.valgrind_known_leak(reason="Known leak in FreeType 2.14.2")
 def test_bitmap_font_stroke(layout_engine: ImageFont.Layout) -> None:
     text = "Bitmap Font"
     layout_name = ["basic", "raqm"][layout_engine]
@@ -1193,7 +1193,7 @@ def test_colr(layout_engine: ImageFont.Layout) -> None:
 
 
 @skip_unless_feature_version("freetype2", "2.10.0")
-@pytest.mark.valgrind_known_error(reason="Known leak in FreeType 2.14.2")
+@pytest.mark.valgrind_known_leak(reason="Known leak in FreeType 2.14.2")
 def test_colr_mask(layout_engine: ImageFont.Layout) -> None:
     font = ImageFont.truetype(
         "Tests/fonts/BungeeColor-Regular_colr_Windows.ttf",
