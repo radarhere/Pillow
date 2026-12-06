@@ -113,6 +113,8 @@ def test_text_direction_ttb() -> None:
     assert_image_similar_tofile(im, target, 2.8)
 
 
+@pytest.mark.valgrind_known_error(reason="Known leak in FreeType 2.14.2")
+# https://github.com/freetype/freetype/commit/e7d2cc6466d048b54aed94012e3ff3bf57e08c53
 def test_text_direction_ttb_stroke() -> None:
     ttf = ImageFont.truetype("Tests/fonts/NotoSansJP-Regular.otf", 50)
 
