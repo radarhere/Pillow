@@ -21,6 +21,7 @@ from .helper import (
     assert_image_similar_tofile,
     has_feature_version,
     is_win32,
+    mark_if_feature_version,
     skip_unless_feature,
     skip_unless_feature_version,
 )
@@ -509,7 +510,7 @@ def test_free_type_font_get_mask(font: ImageFont.FreeTypeFont) -> None:
     assert mask.size == (108, 13)
 
 
-@pytest.mark.valgrind_known_leak(reason="Known leak in FreeType 2.14.2")
+@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_stroke_mask() -> None:
     # Arrange
     text = "i"
@@ -977,6 +978,7 @@ def test_anchor(
         ("md", "center"),
     ),
 )
+@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_anchor_multiline(
     layout_engine: ImageFont.Layout, anchor: str, align: str
 ) -> None:
@@ -1040,7 +1042,7 @@ def test_bitmap_font(layout_engine: ImageFont.Layout, bpp: int) -> None:
     assert_image_equal_tofile(im, target)
 
 
-@pytest.mark.valgrind_known_leak(reason="Known leak in FreeType 2.14.2")
+@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_bitmap_font_stroke(layout_engine: ImageFont.Layout) -> None:
     text = "Bitmap Font"
     layout_name = ["basic", "raqm"][layout_engine]
@@ -1194,7 +1196,6 @@ def test_colr(layout_engine: ImageFont.Layout) -> None:
 
 
 @skip_unless_feature_version("freetype2", "2.10.0")
-@pytest.mark.valgrind_known_leak(reason="Known leak in FreeType 2.14.2")
 def test_colr_mask(layout_engine: ImageFont.Layout) -> None:
     font = ImageFont.truetype(
         "Tests/fonts/BungeeColor-Regular_colr_Windows.ttf",
