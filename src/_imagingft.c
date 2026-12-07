@@ -971,7 +971,7 @@ font_render_impl(FontObject *self, PyObject *args) {
         &y_offset
     );
     if (error) {
-        PyMem_Del(glyph_info);
+        PyMem_Free(glyph_info);
         return NULL;
     }
 
@@ -979,19 +979,19 @@ font_render_impl(FontObject *self, PyObject *args) {
     height += ceil(stroke_width * 2 + y_start);
     image = PyObject_CallFunction(fill, "LL", width, height);
     if (image == NULL) {
-        PyMem_Del(glyph_info);
+        PyMem_Free(glyph_info);
         return NULL;
     }
     PyObject *imagePtr = PyObject_GetAttrString(image, "ptr");
     if (!imagePtr) {
-        PyMem_Del(glyph_info);
+        PyMem_Free(glyph_info);
         Py_DECREF(image);
         return NULL;
     }
     im = (Imaging)PyCapsule_GetPointer(imagePtr, IMAGING_MAGIC);
     Py_DECREF(imagePtr);
     if (!im) {
-        PyMem_Del(glyph_info);
+        PyMem_Free(glyph_info);
         Py_DECREF(image);
         return NULL;
     }
@@ -999,7 +999,7 @@ font_render_impl(FontObject *self, PyObject *args) {
     x_offset = round(x_offset - stroke_width);
     y_offset = round(y_offset - stroke_width);
     if (count == 0 || width == 0 || height == 0) {
-        PyMem_Del(glyph_info);
+        PyMem_Free(glyph_info);
         return Py_BuildValue("N(iL)", image, x_offset, y_offset);
     }
 
@@ -1270,7 +1270,7 @@ font_render_impl(FontObject *self, PyObject *args) {
         FT_Bitmap_Done(library, &bitmap_converted);
     }
     FT_Stroker_Done(stroker);
-    PyMem_Del(glyph_info);
+    PyMem_Free(glyph_info);
     return Py_BuildValue("N(iL)", image, x_offset, y_offset);
 
 glyph_error:
@@ -1282,7 +1282,7 @@ glyph_error:
         FT_Bitmap_Done(library, &bitmap_converted);
     }
     FT_Stroker_Done(stroker);
-    PyMem_Del(glyph_info);
+    PyMem_Free(glyph_info);
     return NULL;
 }
 
