@@ -464,6 +464,7 @@ text_layout_fallback(
         (*glyph_info)[i].y_advance = 0;
         last_index = (*glyph_info)[i].index;
         (*glyph_info)[i].cluster = ch;
+        FT_Done_Glyph(glyph);
     }
     return count;
 }
