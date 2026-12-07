@@ -439,6 +439,7 @@ text_layout_fallback(
         (*glyph_info)[i].index = FT_Get_Char_Index(self->face, ch);
         error = FT_Load_Glyph(self->face, (*glyph_info)[i].index, load_flags);
         if (error) {
+            PyMem_Free(glyph_info);
             geterror(error);
             return 0;
         }
