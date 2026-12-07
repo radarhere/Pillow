@@ -537,22 +537,25 @@ font_getlength_impl(FontObject *self, PyObject *args) {
     color = mode == IMAGING_MODE_RGBA;
 
     count = text_layout(string, self, dir, features, lang, &glyph_info, mask, color);
-    if (PyErr_Occurred()) {
-        return NULL;
-    }
+    int error = PyErr_Occurred() != NULL;
 
-    length = 0;
-    for (i = 0; i < count; i++) {
-        if (horizontal_dir) {
-            length += glyph_info[i].x_advance;
-        } else {
-            length -= glyph_info[i].y_advance;
+    if (!error) {
+        length = 0;
+        for (i = 0; i < count; i++) {
+            if (horizontal_dir) {
+                length += glyph_info[i].x_advance;
+            } else {
+                length -= glyph_info[i].y_advance;
+            }
         }
     }
 
     if (glyph_info) {
         PyMem_Free(glyph_info);
         glyph_info = NULL;
+    }
+    if (error) {
+        return NULL;
     }
 
     return PyLong_FromLong(length);
