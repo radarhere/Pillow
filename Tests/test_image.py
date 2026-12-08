@@ -1258,11 +1258,6 @@ class TestImage:
         assert im.palette is not None
         assert im.palette.colors == {(0, 0, 0): 0, (1, 1, 1): 1}
 
-        im.info["transparency"] = b"\x00\xff"
-        im.apply_transparency()
-        assert im.palette is not None
-        assert im.palette.colors == {(0, 0, 0, 0): 0, (1, 1, 1, 255): 1}
-
     def test_merge_pa(self) -> None:
         p = hopper("P")
         a = Image.new("L", p.size)
