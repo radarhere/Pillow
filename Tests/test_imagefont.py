@@ -1041,7 +1041,6 @@ def test_bitmap_font(layout_engine: ImageFont.Layout, bpp: int) -> None:
     assert_image_equal_tofile(im, target)
 
 
-@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_bitmap_font_stroke(layout_engine: ImageFont.Layout) -> None:
     text = "Bitmap Font"
     layout_name = ["basic", "raqm"][layout_engine]

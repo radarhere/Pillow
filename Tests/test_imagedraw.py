@@ -1541,6 +1541,7 @@ def test_split_word() -> None:
 
 
 @skip_unless_feature("freetype2")
+@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_stroke_multiline() -> None:
     # Arrange
     im = Image.new("RGB", (100, 250))
