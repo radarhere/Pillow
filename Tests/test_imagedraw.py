@@ -1467,6 +1467,7 @@ def test_stroke() -> None:
 
 
 @skip_unless_feature("freetype2")
+@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_stroke_float() -> None:
     # Arrange
     im = Image.new("RGB", (120, 130))
@@ -1481,7 +1482,6 @@ def test_stroke_float() -> None:
 
 
 @skip_unless_feature("freetype2")
-@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_stroke_descender() -> None:
     # Arrange
     im = Image.new("RGB", (120, 130))
