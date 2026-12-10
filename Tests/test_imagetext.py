@@ -119,7 +119,6 @@ def test_cbdt(layout_engine: ImageFont.Layout) -> None:
 
 
 @skip_unless_feature("freetype2")
-@mark_if_feature_version(pytest.mark.valgrind_known_leak, "freetype2", "2.14.2")
 def test_stroke() -> None:
     for suffix, stroke_fill in {"same": None, "different": "#0f0"}.items():
         # Arrange
