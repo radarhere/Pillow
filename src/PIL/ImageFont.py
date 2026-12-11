@@ -191,6 +191,35 @@ class ImageFont(BaseImageFont):
         image.load()
 
         self.font = Image.core.font(image.im, data)
+        self._zero_dx_glyphs = {
+            i for i in range(256) if data[i * 20 : i * 20 + 2] == b"\x00\x00"
+        }
+
+    def _remove_zero_dx_sequences(self, text: str | bytes) -> str | bytes:
+        # A zero dx glyph does not need to be drawn in the same position more than once
+        if not self._zero_dx_glyphs:
+            return text
+
+        if string := isinstance(text, str):
+            text = text.encode()
+
+        needed_text = bytearray()
+        zero_dx_glyphs_at_position = set()
+        start = 0
+        for i, character in enumerate(text):
+            if character in self._zero_dx_glyphs:
+                if character in zero_dx_glyphs_at_position:
+                    if start != i:
+                        needed_text += text[start:i]
+                    start = i + 1
+                    continue
+                zero_dx_glyphs_at_position.add(character)
+            else:
+                zero_dx_glyphs_at_position.clear()
+        if start != i + 1:
+            needed_text += text[start : i + 1]
+
+        return needed_text.decode() if string else bytes(needed_text)
 
     def getmask(
         self, text: str | bytes, mode: str = "", *args: Any, **kwargs: Any
@@ -214,7 +243,7 @@ class ImageFont(BaseImageFont):
         """
         _string_length_check(text)
         Image._decompression_bomb_check(self.font.getsize(text))
-        return self.font.getmask(text, mode)
+        return self.font.getmask(self._remove_zero_dx_sequences(text), mode)
 
     def getbbox(
         self, text: str | bytes, *args: Any, **kwargs: Any
