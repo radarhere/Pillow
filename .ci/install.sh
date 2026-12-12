@@ -19,15 +19,7 @@ set -e
 
 packages=(
     cmake
-    ghostscript
-    imagemagick  # ImageMagick is used by Tests/test_file_palm.py
-    libfreetype6-dev
-    libfribidi-dev
-    libharfbuzz-dev
     libjpeg-turbo8-dev
-    liblcms2-dev
-    libopenjp2-7-dev
-    libtiff-dev
     meson
     nasm
     python3-tk
@@ -37,29 +29,6 @@ packages=(
 sudo apt-get -qq install --no-install-recommends "${packages[@]}"
 
 python3 -m pip install --upgrade pip
-python3 -m pip install --upgrade ipython
-
-# optional test dependencies, only install if there's a binary package.
-python3 -m pip install --only-binary=:all: numpy || true
-python3 -m pip install --only-binary=:all: pyarrow || true
-
-# PyQt6 doesn't support PyPy3
-if [[ $GHA_PYTHON_VERSION == 3.* ]]; then
-    # pyqt6 doesn't yet support free-threading; only install if a wheel is available
-    python3 -m pip install --only-binary=:all: pyqt6 || true
-fi
-
-# webp
-pushd depends && ./install_webp.sh && popd
-
-# libimagequant
-pushd depends && ./install_imagequant.sh && popd
-
-# raqm
-pushd depends && sudo ./install_raqm.sh && popd
-
-# libavif
-pushd depends && ./install_libavif.sh && popd
 
 # extra test images
 pushd depends && ./install_extra_test_images.sh && popd

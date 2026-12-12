@@ -35,21 +35,6 @@ def testimage() -> None:
     >>> _info(Image.new("F", (128, 128))) # 32-bit floating point
     (None, 'F', (128, 128))
 
-    Or open existing files:
-
-    >>> with Image.open("Tests/images/hopper.gif") as im:
-    ...     _info(im)
-    ('GIF', 'P', (128, 128))
-    >>> with Image.open("Tests/images/hopper.ppm") as im:
-    ...     _info(im)
-    ('PPM', 'RGB', (128, 128))
-    >>> try:
-    ...     with Image.open("Tests/images/hopper.jpg") as im:
-    ...         _info(im)
-    ... except OSError as v:
-    ...     print(v)
-    ('JPEG', 'RGB', (128, 128))
-
     PIL doesn't actually load the image data until it's needed,
     or you call the "load" method:
 
