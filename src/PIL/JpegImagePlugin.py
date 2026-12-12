@@ -367,7 +367,6 @@ class JpegImageFile(ImageFile.ImageFile):
 
         # Create attributes
         self.bits = self.layers = 0
-        self._lossless = False
         self._exif_offset = 0
 
         # JPEG specifics (internal)
