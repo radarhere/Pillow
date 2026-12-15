@@ -274,16 +274,15 @@ class ImageFile(Image.Image, metaclass=abc.ABCMeta):
                     data = self.fp.read(length)
                     fp = io.BytesIO(data)
 
-            with Image.open(fp) as im:
-                from . import TiffImagePlugin
+            im = Image.open(fp)
+            from . import TiffImagePlugin
 
-                if thumbnail_offset is None and isinstance(
-                    im, TiffImagePlugin.TiffImageFile
-                ):
-                    im._frame_pos = {ifd_offset: None}
-                    im._seek_to(0)
-                im.load()
-                child_images.append(im)
+            if thumbnail_offset is None and isinstance(
+                im, TiffImagePlugin.TiffImageFile
+            ):
+                im._frame_pos = {ifd_offset: None}
+                im._seek_to(0)
+            child_images.append(im)
 
         if offset is not None:
             assert self.fp is not None

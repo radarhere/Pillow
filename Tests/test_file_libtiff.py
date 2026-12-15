@@ -1660,11 +1660,11 @@ class TestFileLibTiff(LibTiffTestCase):
         with Image.open(path) as im:
             ims = im.get_child_images()
 
-        assert len(ims) == len(sizes)
-        for i, im in enumerate(ims):
-            w = sizes[i]
-            expected = Image.new("RGB", (w, w), "#f00")
-            assert_image_similar(im, expected, 1)
+            assert len(ims) == len(sizes)
+            for i, im in enumerate(ims):
+                w = sizes[i]
+                expected = Image.new("RGB", (w, w), "#f00")
+                assert_image_similar(im, expected, 1)
 
     def test_get_child_images_duplicate_offsets(self) -> None:
         with Image.open("Tests/images/child_ifd.tiff") as im:
