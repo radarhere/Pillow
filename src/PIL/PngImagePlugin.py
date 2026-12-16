@@ -47,6 +47,7 @@ import logging
 import os
 import re
 import struct
+import sys
 import warnings
 import zlib
 from enum import IntEnum
@@ -431,6 +432,9 @@ class PngStream(ChunkStream):
             )
             raise ValueError(msg)
 
+    def _get_text_size(self, text: str | bytes) -> int:
+        return len(text) if sys.implementation.name == "pypy" else sys.getsizeof(text)
+
     def save_rewind(self) -> None:
         self.rewind_state = _RewindState(
             self.im_info.copy(),
@@ -644,7 +648,7 @@ class PngStream(ChunkStream):
         if k:
             k_str = k.decode("latin-1", "strict")
             v_str = v.decode("latin-1", "replace")
-            self.check_text_memory(len(v_str))
+            self.check_text_memory(self._get_text_size(v_str))
 
             self.im_info[k_str] = v if k == b"exif" else v_str
             self.im_text[k_str] = v_str
@@ -680,7 +684,7 @@ class PngStream(ChunkStream):
         if k:
             k_str = k.decode("latin-1", "strict")
             v_str = v.decode("latin-1", "replace")
-            self.check_text_memory(len(v_str))
+            self.check_text_memory(self._get_text_size(v_str))
 
             self.im_info[k_str] = self.im_text[k_str] = v_str
 
@@ -714,7 +718,10 @@ class PngStream(ChunkStream):
                     return s
             else:
                 return s
+        memory = 0
         if k == b"XML:com.adobe.xmp":
+            memory = self._get_text_size(v)
+            self.check_text_memory(memory)
             self.im_info["xmp"] = v
         try:
             k_str = k.decode("latin-1", "strict")
@@ -723,7 +730,7 @@ class PngStream(ChunkStream):
             v_str = v.decode("utf-8", "strict")
         except UnicodeError:
             return s
-        self.check_text_memory(len(v_str))
+        self.check_text_memory(self._get_text_size(v_str) - memory)
 
         self.im_info[k_str] = self.im_text[k_str] = iTXt(v_str, lang_str, tk_str)
 
