@@ -644,10 +644,10 @@ class PngStream(ChunkStream):
         if k:
             k_str = k.decode("latin-1", "strict")
             v_str = v.decode("latin-1", "replace")
+            self.check_text_memory(len(v_str))
 
             self.im_info[k_str] = v if k == b"exif" else v_str
             self.im_text[k_str] = v_str
-            self.check_text_memory(len(v_str))
 
         return s
 
@@ -680,9 +680,9 @@ class PngStream(ChunkStream):
         if k:
             k_str = k.decode("latin-1", "strict")
             v_str = v.decode("latin-1", "replace")
+            self.check_text_memory(len(v_str))
 
             self.im_info[k_str] = self.im_text[k_str] = v_str
-            self.check_text_memory(len(v_str))
 
         return s
 
@@ -723,9 +723,9 @@ class PngStream(ChunkStream):
             v_str = v.decode("utf-8", "strict")
         except UnicodeError:
             return s
+        self.check_text_memory(len(v_str))
 
         self.im_info[k_str] = self.im_text[k_str] = iTXt(v_str, lang_str, tk_str)
-        self.check_text_memory(len(v_str))
 
         return s
 
