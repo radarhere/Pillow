@@ -2777,6 +2777,14 @@ class Image:
             and format.upper() in SAVE_ALL
         ):
             save_handler = SAVE_ALL[format.upper()]
+            if (
+                open_fp
+                and same_file
+                and hasattr(self, "_fp")
+                and getattr(self, "is_animated", False)
+            ):
+                msg = "Cannot save all frames over the original file"
+                raise ValueError(msg)
         else:
             save_handler = SAVE[format.upper()]
 
