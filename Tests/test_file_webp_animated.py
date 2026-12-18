@@ -165,11 +165,12 @@ def test_save_info_loop(tmp_path: Path) -> None:
     frames = [Image.new("RGB", (1, 1), color) for color in ("#f00", "#0f0")]
     frames[0].save(temp_file, save_all=True, append_images=frames[1:], loop=2)
 
+    saved_file = tmp_path / "saved.webp"
     with Image.open(temp_file) as im:
         assert im.info["loop"] == 2
-        im.save(temp_file, save_all=True)
+        im.save(saved_file, save_all=True)
 
-    with Image.open(temp_file) as im:
+    with Image.open(saved_file) as im:
         assert im.info["loop"] == 2
 
 

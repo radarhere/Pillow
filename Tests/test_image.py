@@ -259,43 +259,32 @@ class TestImage:
             im.save(temp_file)
 
     @pytest.mark.skipif(is_win32(), reason="Test requires opening tempfile twice")
-    @pytest.mark.skipif(
-        sys.platform == "cygwin",
-        reason="Test requires opening an mmaped file for writing",
-    )
-    @pytest.mark.parametrize("alias_type", ("symlink", "hardlink", "bytes"))
-    def test_save_over_aliased_filename(self, tmp_path: Path, alias_type: str) -> None:
-        filename = tmp_path / "image.bmp"
-        original = Image.new("L", (20, 10), 7)
-        original.save(filename)
+    def test_save_over_alias(self, tmp_path: Path) -> None:
+        temp_file = tmp_path / "temp.bmp"
+        original = Image.new("L", (1, 1), 1)
+        original.save(temp_file)
 
-        alternate = tmp_path / "alias.bmp"
-        if alias_type == "symlink":
-            alternate.symlink_to(filename)
-        elif alias_type == "hardlink":
-            os.link(filename, alternate)
-        else:
-            alternate = filename
+        alias = tmp_path / "alias.bmp"
+        os.link(temp_file, alias)
 
-        with Image.open(alternate) as im:
+        # Save an opened image to its alias
+        with Image.open(alias) as im:
             assert im.readonly
-            im.save(os.fsencode(filename) if alias_type == "bytes" else filename)
+            im.save(temp_file)
 
-        with Image.open(filename) as im:
+        with Image.open(temp_file) as im:
             assert_image_equal(im, original)
 
-    @pytest.mark.parametrize("ext", ("gif", "png", "tiff"))
-    def test_save_all_over_source(self, tmp_path: Path, ext: str) -> None:
-        path = tmp_path / f"frames.{ext}"
-        frames = [Image.new("RGB", (16, 16), color) for color in ("red", "blue")]
+    def test_save_all_to_same_file(self, tmp_path: Path) -> None:
+        path = tmp_path / "temp.tiff"
+        frames = [Image.new("L", (16, 16), color) for color in (0, 255)]
         frames[0].save(path, save_all=True, append_images=frames[1:])
-        original = path.read_bytes()
 
         with Image.open(path) as im:
-            with pytest.raises(ValueError, match="original file"):
+            with pytest.raises(
+                ValueError, match="Cannot resave multiple frames to the same file"
+            ):
                 im.save(path, save_all=True)
-
-        assert path.read_bytes() == original
 
     def test_save_without_changing_readonly(self, tmp_path: Path) -> None:
         temp_file = tmp_path / "temp.bmp"

@@ -2754,13 +2754,10 @@ class Image:
         # may mutate self!
         same_file = False
         if isinstance(self, ImageFile.ImageFile):
-            same_file = os.path.abspath(filename) == os.path.abspath(self.filename)
-            if not same_file and filename and self.filename:
-                try:
-                    same_file = os.path.samefile(filename, self.filename)
-                except OSError:
-                    # The output file may not exist yet.
-                    pass
+            try:
+                same_file = os.path.samefile(filename, self.filename)
+            except FileNotFoundError:
+                pass
 
         if same_file:
             self._ensure_mutable()
@@ -2777,13 +2774,8 @@ class Image:
             and format.upper() in SAVE_ALL
         ):
             save_handler = SAVE_ALL[format.upper()]
-            if (
-                open_fp
-                and same_file
-                and hasattr(self, "_fp")
-                and getattr(self, "is_animated", False)
-            ):
-                msg = "Cannot save all frames over the original file"
+            if same_file and getattr(self, "is_animated", False):
+                msg = "Cannot resave multiple frames to the same file"
                 raise ValueError(msg)
         else:
             save_handler = SAVE[format.upper()]
