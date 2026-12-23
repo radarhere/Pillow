@@ -54,8 +54,7 @@ def has_ghostscript() -> bool:
                 import shutil
 
                 for binary in ("gswin32c", "gswin64c", "gs"):
-                    if shutil.which(binary) is not None:
-                        gs_windows_binary = binary
+                    if gs_windows_binary := shutil.which(binary):
                         break
                 else:
                     gs_windows_binary = False
