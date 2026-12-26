@@ -10,66 +10,18 @@ on:
   #        │  │ │ │ │
   - cron: "42 1 * * 0,3"
   push:
-    paths: &paths
-      - ".ci/requirements-cibw.txt"
-      - ".ci/requirements-sbom.txt"
-      - ".github/compare-dist-sizes.py"
-      - ".github/dependencies.json"
-      - ".github/embed-sbom.py"
-      - ".github/generate-sbom.py"
-      - ".github/workflows/wheels*"
-      - "pyproject.toml"
-      - "setup.py"
-      - "wheels/*"
-      - "winbuild/build_prepare.py"
-      - "winbuild/fribidi.cmake"
-    tags:
-      - "*"
   pull_request:
-    paths: *paths
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   EXPECTED_DISTS: 84
   FORCE_COLOR: 1
 
 jobs:
-  sbom:
-    if: github.event_name != 'schedule' || github.event.repository.fork == false
-    runs-on: ubuntu-latest
-    name: Generate SBOM
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-python@v7.1.0
-        with:
-          python-version: "3.x"
-
-      - name: Generate CycloneDX SBOM
-        run: python3 .github/generate-sbom.py
-
-      - name: Validate SBOM
-        run: |
-          python3 -m pip install -r .ci/requirements-sbom.txt
-          check-jsonschema --schemafile "https://raw.githubusercontent.com/CycloneDX/specification/1.7/schema/bom-1.7.schema.json" pillow-*.cdx.json
-
-      - name: Upload SBOM as workflow artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: sbom
-          path: "pillow-*.cdx.json"
-
   build-native-wheels:
-    needs: sbom
     if: github.event_name != 'schedule' || github.event.repository.fork == false
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -165,22 +117,12 @@ jobs:
           CIBW_ENVIRONMENT_PASS_LINUX: FORCE_COLOR
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.macosx_deployment_target }}
 
-      - name: Download SBOM
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: sbom
-          path: sbom
-
-      - name: Embed SBOM in wheels
-        run: python3 .github/embed-sbom.py wheelhouse sbom
-
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-${{ matrix.name }}
           path: ./wheelhouse/*.whl
 
   windows:
-    needs: sbom
     if: github.event_name != 'schedule' || github.event.repository.fork == false
     name: Windows ${{ matrix.cibw_arch }}
     runs-on: ${{ matrix.os }}
@@ -272,15 +214,6 @@ jobs:
             mcr.microsoft.com/windows/servercore:ltsc2022
             powershell C:\pillow\.github\workflows\wheels-test.ps1 %CD%\..\venv-test'
         shell: bash
-
-      - name: Download SBOM
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: sbom
-          path: sbom
-
-      - name: Embed SBOM in wheels
-        run: python3 .github/embed-sbom.py wheelhouse sbom
 
       - name: Upload wheels
         uses: actions/upload-artifact@v7.0.2
