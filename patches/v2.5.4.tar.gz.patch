@@ -116,8 +116,8 @@ Date:   Sun Sep 27 16:38:05 2026 +0100
 
 diff --git a/src/lib/openjp2/dwt.c b/src/lib/openjp2/dwt.c
 index 4c2c6a43..c55a626d 100644
---- a/src/lib/openjp2/dwt.c
-+++ b/src/lib/openjp2/dwt.c
+--- src/lib/openjp2/dwt.c
++++ src/lib/openjp2/dwt.c
 @@ -1573,6 +1573,10 @@ static void opj_dwt_encode_and_deinterleave_v(
      const OPJ_UINT32 sn = (height + (even ? 1 : 0)) >> 1;
      const OPJ_UINT32 dn = height - sn;
